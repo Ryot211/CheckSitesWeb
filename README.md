@@ -1,5 +1,7 @@
 # Detector de sitios falsos
 
+[![CI](https://github.com/Ryot211/CheckSitesWeb/actions/workflows/ci.yml/badge.svg)](https://github.com/Ryot211/CheckSitesWeb/actions/workflows/ci.yml)
+
 Extensión de navegador (Chrome / Edge) que analiza la pestaña actual y calcula un **puntaje de riesgo** para ayudar a detectar sitios de phishing, clones de marcas y dominios fraudulentos.
 
 > 🚧 Proyecto en desarrollo activo. Se construye por etapas, priorizando entender cada concepto antes de agregar el siguiente.
@@ -129,10 +131,14 @@ Luego, en el navegador:
 ## Scripts
 
 ```bash
-npm test         # Ejecuta los tests en modo observación
-npm run lint     # Revisa el código con ESLint
-npm run format   # Formatea el código con Prettier
+npm test              # Ejecuta los tests en modo observación
+npm run test:run      # Ejecuta los tests una sola vez
+npm run lint          # Revisa el código con ESLint
+npm run format        # Formatea el código con Prettier
+npm run format:check  # Verifica el formato sin modificar archivos
 ```
+
+Cada push y pull request a `main` ejecuta en GitHub Actions la revisión de formato, ESLint, los tests y el build (`.github/workflows/ci.yml`).
 
 Para regenerar los íconos de la extensión (escudo con lupa) en sus cuatro tamaños:
 
