@@ -117,16 +117,25 @@ Se descartó pedir acceso a todos los sitios (`<all_urls>`) para analizar el con
 
 ## Instalación
 
+### Desde un release (sin compilar)
+
+1. Descargar el `.zip` de la [última versión](https://github.com/Ryot211/CheckSitesWeb/releases/latest) y descomprimirlo.
+2. Abrir `chrome://extensions` (o `edge://extensions`).
+3. Activar el **Modo desarrollador**.
+4. Hacer clic en **Cargar descomprimida** y seleccionar la carpeta descomprimida.
+
+### Desde el código fuente
+
 ```bash
 npm install
 npm run build
 ```
 
-Luego, en el navegador:
+Luego seguir los pasos 2 a 4 de arriba, seleccionando la carpeta `dist`.
 
-1. Abrir `chrome://extensions` (o `edge://extensions`).
-2. Activar el **Modo desarrollador**.
-3. Hacer clic en **Cargar descomprimida** y seleccionar la carpeta `dist`.
+## Versiones
+
+Los cambios de cada versión están en el [CHANGELOG](CHANGELOG.md). Al subir una etiqueta `v*` (por ejemplo, `v1.1.0`), GitHub Actions verifica que coincida con la versión del manifest, ejecuta los tests, compila y publica el release con el `.zip` de la extensión (`.github/workflows/release.yml`).
 
 ## Scripts
 
@@ -202,6 +211,10 @@ src/
 - El punycode también se activa con dominios legítimos con ñ o tildes, como `españa.com`.
 - La detección de campos de tarjeta se basa en nombres de atributos, por lo que un sitio puede evitarla usando nombres genéricos.
 - El navegador no permite inyectar el recolector en algunas páginas, como la Chrome Web Store. En esos casos solo se analiza la URL.
+
+## Licencia
+
+Distribuido bajo la licencia [MIT](LICENSE).
 
 ## Autor
 

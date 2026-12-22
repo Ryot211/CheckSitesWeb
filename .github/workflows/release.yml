@@ -1,0 +1,63 @@
+name: Release
+
+on:
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    name: Publicar la versión
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Descargar el código
+        uses: actions/checkout@v7
+
+      - name: Instalar Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+
+      - name: Instalar dependencias
+        run: npm ci
+
+      - name: Verificar que la etiqueta coincide con la versión del manifest
+        run: |
+          MANIFEST_VERSION="v$(node -p "require('./public/manifest.json').version")"
+          if [ "$MANIFEST_VERSION" != "$GITHUB_REF_NAME" ]; then
+            echo "La etiqueta $GITHUB_REF_NAME no coincide con el manifest ($MANIFEST_VERSION)."
+            exit 1
+          fi
+
+      - name: Ejecutar los tests
+        run: npm run test:run
+
+      - name: Compilar la extensión
+        run: npm run build
+
+      - name: Empaquetar la extensión
+        run: |
+          cd dist
+          zip -r "../detector-sitios-falsos-$GITHUB_REF_NAME.zip" .
+
+      - name: Extraer las notas de la versión del CHANGELOG
+        run: |
+          VERSION="${GITHUB_REF_NAME#v}"
+          awk -v version="$VERSION" '
+            $0 ~ "^## \\[" version "\\]" { found = 1; next }
+            found && /^## \[/ { exit }
+            found { print }
+          ' CHANGELOG.md > release-notes.md
+
+      - name: Publicar el release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "$GITHUB_REF_NAME" \
+            "detector-sitios-falsos-$GITHUB_REF_NAME.zip" \
+            --title "$GITHUB_REF_NAME" \
+            --notes-file release-notes.md
