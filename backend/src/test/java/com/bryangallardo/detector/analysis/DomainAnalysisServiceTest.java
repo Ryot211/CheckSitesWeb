@@ -11,19 +11,22 @@ import java.util.Optional;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
+import com.bryangallardo.detector.analysis.phishing.KnownPhishingDomains;
+
 class DomainAnalysisServiceTest {
 
 	private static final Instant NOW = Instant.parse("2026-12-21T12:00:00Z");
 	private static final Clock FIXED_CLOCK = Clock.fixed(NOW, ZoneOffset.UTC);
+	private static final KnownPhishingDomains NO_PHISHING = domain -> false;
 
 	private static DomainAnalysisService serviceWithRegistrationDaysAgo(long days) {
-		return new DomainAnalysisService(domain -> Optional.of(NOW.minus(days, ChronoUnit.DAYS)), FIXED_CLOCK);
+		return new DomainAnalysisService(domain -> Optional.of(NOW.minus(days, ChronoUnit.DAYS)), NO_PHISHING, FIXED_CLOCK);
 	}
 
 	@Test
 	@DisplayName("normaliza el dominio a minúsculas y sin espacios")
 	void normalizesDomain() {
-		var service = new DomainAnalysisService(domain -> Optional.empty(), FIXED_CLOCK);
+		var service = new DomainAnalysisService(domain -> Optional.empty(), NO_PHISHING, FIXED_CLOCK);
 
 		assertThat(service.analyze("  Banco-Ejemplo.COM ").domain()).isEqualTo("banco-ejemplo.com");
 	}
@@ -66,9 +69,31 @@ class DomainAnalysisServiceTest {
 	@Test
 	@DisplayName("no agrega señales si no se conoce la fecha de registro")
 	void ignoresUnknownRegistrationDate() {
-		var service = new DomainAnalysisService(domain -> Optional.empty(), FIXED_CLOCK);
+		var service = new DomainAnalysisService(domain -> Optional.empty(), NO_PHISHING, FIXED_CLOCK);
 
 		assertThat(service.analyze("banco.ec").signals()).isEmpty();
+	}
+
+	@Test
+	@DisplayName("marca con peso máximo los dominios de una lista de phishing")
+	void flagsKnownPhishingDomains() {
+		var service = new DomainAnalysisService(domain -> Optional.empty(),
+				domain -> domain.equals("banco-falso.com"), FIXED_CLOCK);
+
+		var signals = service.analyze("Banco-Falso.com").signals();
+
+		assertThat(signals).extracting(Signal::id).containsExactly("known-phishing");
+		assertThat(signals.getFirst().weight()).isEqualTo(100);
+	}
+
+	@Test
+	@DisplayName("combina la lista de phishing con la antigüedad del dominio")
+	void combinesPhishingListAndDomainAge() {
+		var service = new DomainAnalysisService(domain -> Optional.of(NOW.minus(5, ChronoUnit.DAYS)),
+				domain -> true, FIXED_CLOCK);
+
+		assertThat(service.analyze("banco-falso.com").signals())
+				.extracting(Signal::id).containsExactly("known-phishing", "young-domain");
 	}
 
 	@Test

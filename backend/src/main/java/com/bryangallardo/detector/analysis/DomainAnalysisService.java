@@ -10,6 +10,7 @@ import java.util.Optional;
 
 import org.springframework.stereotype.Service;
 
+import com.bryangallardo.detector.analysis.phishing.KnownPhishingDomains;
 import com.bryangallardo.detector.analysis.registration.RegistrationDateProvider;
 
 @Service
@@ -20,10 +21,13 @@ public class DomainAnalysisService {
 	private static final long RECENT_DOMAIN_MAX_DAYS = 90;
 
 	private final RegistrationDateProvider registrationDateProvider;
+	private final KnownPhishingDomains knownPhishingDomains;
 	private final Clock clock;
 
-	public DomainAnalysisService(RegistrationDateProvider registrationDateProvider, Clock clock) {
+	public DomainAnalysisService(RegistrationDateProvider registrationDateProvider,
+			KnownPhishingDomains knownPhishingDomains, Clock clock) {
 		this.registrationDateProvider = registrationDateProvider;
+		this.knownPhishingDomains = knownPhishingDomains;
 		this.clock = clock;
 	}
 
@@ -31,6 +35,12 @@ public class DomainAnalysisService {
 		String normalizedDomain = normalize(domain);
 
 		List<Signal> signals = new ArrayList<>();
+
+		if (knownPhishingDomains.isKnownPhishing(normalizedDomain)) {
+			signals.add(new Signal("known-phishing", 100,
+					"El dominio figura en una lista pública de sitios de phishing confirmados."));
+		}
+
 		registrationDateProvider.findRegistrationDate(normalizedDomain)
 				.flatMap(this::domainAgeSignal)
 				.ifPresent(signals::add);

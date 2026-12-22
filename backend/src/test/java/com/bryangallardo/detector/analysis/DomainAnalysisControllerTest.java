@@ -14,6 +14,7 @@ import org.springframework.http.MediaType;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.assertj.MockMvcTester;
 
+import com.bryangallardo.detector.analysis.phishing.KnownPhishingDomains;
 import com.bryangallardo.detector.analysis.registration.RegistrationDateProvider;
 import com.bryangallardo.detector.shared.ApiExceptionHandler;
 import com.bryangallardo.detector.shared.TimeConfig;
@@ -27,9 +28,12 @@ class DomainAnalysisControllerTest {
 	@Autowired
 	private MockMvcTester mvc;
 
-	// Sin red en los tests del controlador: Mockito devuelve Optional.empty() por defecto.
+	// Sin red en los tests del controlador: Mockito devuelve Optional.empty() y false por defecto.
 	@MockitoBean
 	private RegistrationDateProvider registrationDateProvider;
+
+	@MockitoBean
+	private KnownPhishingDomains knownPhishingDomains;
 
 	@Test
 	@DisplayName("devuelve el dominio normalizado y la lista de señales")

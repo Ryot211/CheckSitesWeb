@@ -9,6 +9,7 @@ import java.util.Optional;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.stereotype.Component;
 import org.springframework.web.client.HttpClientErrorException;
 import org.springframework.web.client.RestClient;
@@ -32,7 +33,8 @@ public class RdapRegistrationDateProvider implements RegistrationDateProvider {
 	private Map<String, String> serversByTld = Map.of();
 	private Instant bootstrapLoadedAt = Instant.MIN;
 
-	public RdapRegistrationDateProvider(RestClient rdapRestClient, RdapProperties properties, Clock clock) {
+	public RdapRegistrationDateProvider(@Qualifier("rdapRestClient") RestClient rdapRestClient,
+			RdapProperties properties, Clock clock) {
 		this.restClient = rdapRestClient;
 		this.properties = properties;
 		this.clock = clock;
