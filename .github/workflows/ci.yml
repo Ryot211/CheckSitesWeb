@@ -24,6 +24,9 @@ jobs:
       - name: Instalar dependencias
         run: npm ci
 
+      - name: Buscar vulnerabilidades en las dependencias
+        run: npm audit --audit-level=high
+
       - name: Revisar el formato
         run: npm run format:check
 
