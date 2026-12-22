@@ -9,6 +9,7 @@ import org.junit.jupiter.params.provider.ValueSource;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
 import org.springframework.context.annotation.Import;
+import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
@@ -60,6 +61,28 @@ class DomainAnalysisControllerTest {
 		assertThat(response).hasStatus(HttpStatus.BAD_REQUEST);
 		assertThat(response).hasContentTypeCompatibleWith(MediaType.APPLICATION_PROBLEM_JSON);
 		assertThat(response).bodyJson().extractingPath("$.errors.domain").isNotNull();
+	}
+
+	@Test
+	@DisplayName("permite que una extensión de Chrome llame al API (CORS)")
+	void allowsBrowserExtensionOrigin() {
+		var response = mvc.options().uri(ENDPOINT)
+				.header(HttpHeaders.ORIGIN, "chrome-extension://abcdefghijklmnop")
+				.header(HttpHeaders.ACCESS_CONTROL_REQUEST_METHOD, "POST");
+
+		assertThat(response).hasStatusOk();
+		assertThat(response).headers().hasValue(HttpHeaders.ACCESS_CONTROL_ALLOW_ORIGIN,
+				"chrome-extension://abcdefghijklmnop");
+	}
+
+	@Test
+	@DisplayName("rechaza las llamadas desde otros sitios web (CORS)")
+	void rejectsOtherWebsites() {
+		var response = mvc.options().uri(ENDPOINT)
+				.header(HttpHeaders.ORIGIN, "https://sitio-cualquiera.com")
+				.header(HttpHeaders.ACCESS_CONTROL_REQUEST_METHOD, "POST");
+
+		assertThat(response).hasStatus(HttpStatus.FORBIDDEN);
 	}
 
 	@Test
