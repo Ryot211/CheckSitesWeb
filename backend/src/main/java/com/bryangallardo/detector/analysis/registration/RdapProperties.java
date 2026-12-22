@@ -13,5 +13,9 @@ public record RdapProperties(
 		URI bootstrapUrl,
 		Duration connectTimeout,
 		Duration readTimeout,
-		Duration bootstrapTtl) {
+		Duration bootstrapTtl,
+		Cache cache) {
+
+	public record Cache(Duration foundTtl, Duration notFoundTtl, long maxSize) {
+	}
 }

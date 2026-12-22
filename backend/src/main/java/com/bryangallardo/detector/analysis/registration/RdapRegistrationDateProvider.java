@@ -9,8 +9,6 @@ import java.util.Optional;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import org.springframework.beans.factory.annotation.Qualifier;
-import org.springframework.stereotype.Component;
 import org.springframework.web.client.HttpClientErrorException;
 import org.springframework.web.client.RestClient;
 import org.springframework.web.client.RestClientException;
@@ -20,7 +18,6 @@ import org.springframework.web.client.RestClientException;
  * servidor: la IANA publica cuál corresponde a cada uno en un archivo de
  * bootstrap (RFC 9224), que se guarda en memoria para no descargarlo siempre.
  */
-@Component
 public class RdapRegistrationDateProvider implements RegistrationDateProvider {
 
 	private static final Logger log = LoggerFactory.getLogger(RdapRegistrationDateProvider.class);
@@ -33,8 +30,7 @@ public class RdapRegistrationDateProvider implements RegistrationDateProvider {
 	private Map<String, String> serversByTld = Map.of();
 	private Instant bootstrapLoadedAt = Instant.MIN;
 
-	public RdapRegistrationDateProvider(@Qualifier("rdapRestClient") RestClient rdapRestClient,
-			RdapProperties properties, Clock clock) {
+	public RdapRegistrationDateProvider(RestClient rdapRestClient, RdapProperties properties, Clock clock) {
 		this.restClient = rdapRestClient;
 		this.properties = properties;
 		this.clock = clock;

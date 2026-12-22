@@ -39,7 +39,7 @@ class RdapRegistrationDateProviderTest {
 		server = MockRestServiceServer.bindTo(builder).build();
 
 		var properties = new RdapProperties(URI.create(BOOTSTRAP_URL), Duration.ofSeconds(3), Duration.ofSeconds(5),
-				Duration.ofHours(24));
+				Duration.ofHours(24), null);
 		var clock = Clock.fixed(Instant.parse("2026-12-21T12:00:00Z"), ZoneOffset.UTC);
 
 		provider = new RdapRegistrationDateProvider(builder.build(), properties, clock);
