@@ -11,18 +11,25 @@ import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
 import org.springframework.context.annotation.Import;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
+import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.assertj.MockMvcTester;
 
+import com.bryangallardo.detector.analysis.registration.RegistrationDateProvider;
 import com.bryangallardo.detector.shared.ApiExceptionHandler;
+import com.bryangallardo.detector.shared.TimeConfig;
 
 @WebMvcTest(DomainAnalysisController.class)
-@Import({ DomainAnalysisService.class, ApiExceptionHandler.class })
+@Import({ DomainAnalysisService.class, ApiExceptionHandler.class, TimeConfig.class })
 class DomainAnalysisControllerTest {
 
 	private static final String ENDPOINT = "/api/v1/domains/analysis";
 
 	@Autowired
 	private MockMvcTester mvc;
+
+	// Sin red en los tests del controlador: Mockito devuelve Optional.empty() por defecto.
+	@MockitoBean
+	private RegistrationDateProvider registrationDateProvider;
 
 	@Test
 	@DisplayName("devuelve el dominio normalizado y la lista de señales")
