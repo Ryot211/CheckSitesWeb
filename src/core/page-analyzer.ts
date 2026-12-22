@@ -1,5 +1,5 @@
 import { getDomain } from 'tldts'
-import type { Signal } from './url-analyzer'
+import type { Signal } from './types'
 
 export interface PageFacts {
   passwordFieldCount: number

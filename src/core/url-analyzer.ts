@@ -2,12 +2,7 @@ import { getDomain, getDomainWithoutSuffix, getPublicSuffix } from 'tldts'
 import { KNOWN_BRANDS, RESTRICTED_SUFFIXES, type Brand } from './brands'
 import { levenshtein } from './levenshtein'
 import { calculateScore } from './score'
-
-export interface Signal {
-  id: string
-  weight: number
-  message: string
-}
+import type { Signal } from './types'
 
 export interface UrlAnalysis {
   score: number

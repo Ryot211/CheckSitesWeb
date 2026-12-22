@@ -1,5 +1,5 @@
 import { getRiskLevel, type RiskLevel } from '../core/badge'
-import type { Signal } from '../core/url-analyzer'
+import type { Signal } from '../core/types'
 
 interface RiskReportProps {
   url: string

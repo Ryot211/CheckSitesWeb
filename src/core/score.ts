@@ -1,4 +1,4 @@
-import type { Signal } from './url-analyzer'
+import type { Signal } from './types'
 
 const MAX_SCORE = 100
 
